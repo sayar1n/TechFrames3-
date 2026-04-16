@@ -1,0 +1,7 @@
+{
+  "port": 3000,
+  "mode": "educational",
+  "trustedOrigins": ["http://localhost:3000", "http://127.0.0.1:5500"],
+  "rateLimit": 50,
+  "windowMs": 60000
+}
