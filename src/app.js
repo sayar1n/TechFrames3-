@@ -11,7 +11,7 @@ function createApp(config) {
   app.use(addSecurityHeaders);
   app.use(trustedOriginMiddleware(config));
   
-  // 2. Rate limiter – ДО всех маршрутов (ВАЖНО!)
+  // 2. Rate limiter – ДО всех маршрутов
   app.use((req, res, next) => {
     const result = rateLimiter.check(req);
     if (!result.allowed) {

@@ -136,14 +136,22 @@ async function runTests() {
   process.exit = originalExit;
   delete process.env.APP_PORT;
 
-  console.log('\n=== Тест 3: Блокировка недоверенного источника (порт 3000) ===');
-  const cfg = getConfig(); // стандартный порт 3000 (или свободный)
-  await startServer(cfg, actualPortFile);
-  const resEvil = await request(actualPortFile, 'GET', '/items', 'http://evil.com');
+  console.log('\n=== Тест 3: Блокировка недоверенного источника ===');
+  const cfg = getConfig();
+  // Находим свободный порт для теста
+  const testPort = await findFreePort(3000);
+  cfg.port = testPort;
+  cfg.trustedOrigins = [`http://localhost:${testPort}`]; // добавляем текущий порт
+
+  await startServer(cfg, testPort);
+
+  const resEvil = await request(testPort, 'GET', '/items', 'http://evil.com');
   console.log(`  Недоверенный origin → статус ${resEvil.status} (ожидается 403)`);
-  const resGood = await request(actualPortFile, 'GET', '/items', `http://localhost:${actualPortFile}`);
+
+  const resGood = await request(testPort, 'GET', '/items', `http://localhost:${testPort}`);
   console.log(`  Доверенный origin → статус ${resGood.status} (ожидается 200)`);
-  await stopServer();
+
+await stopServer();
 
   console.log('\n=== Тест 4: Rate limiting (общий лимит) ===');
   await startServer(cfg, actualPortFile);
