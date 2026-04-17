@@ -77,7 +77,7 @@ curl -H "Origin: http://localhost:3000" http://localhost:3000/items
 curl -H "Origin: http://evil.com" http://localhost:3000/items
 
 # Превышение лимита – 51 запрос (должен вернуть 429 на 51-м)
-for i in {1..51}; do curl -s http://localhost:3000/items > /dev/null; echo "Запрос $i"; done
+for i in {1..52}; do curl -s -o /dev/null -w "Запрос $i: %{http_code}\n" http://localhost:3000/items; done
 ```
 
 ### Запуск автоматических тестов
